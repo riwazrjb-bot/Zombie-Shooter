@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Zombie Survival</title>
+
+    <link rel="stylesheet" href="/style.css">
+    <script src="/app.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ====================================== -->
+    <!-- LOGIN AND REGISTRATION SCREEN          -->
+    <!-- ====================================== -->
+
+    <main id="login" class="screen">
+
+        <div class="login-panel">
+
+            <p class="subtitle">OPERATION: OUTBREAK</p>
+
+            <h1 class="game-title">
+                ZOMBIE <span>SURVIVAL</span>
+            </h1>
+
+            <p class="tagline">
+                Fight Together. Survive the Horde.
+            </p>
+
+            <div class="divider"></div>
+
+            <h2>PLAYER AUTHENTICATION</h2>
+
+            <form id="auth-form">
+
+                <label for="username">USERNAME</label>
+
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    maxlength="50"
+                    required
+                >
+
+                <label for="password">PASSWORD</label>
+
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    minlength="8"
+                    required
+                >
+
+                <div class="auth-buttons">
+
+                    <button type="submit"
+                            value="login"
+                            class="primary-button">
+                        LOGIN
+                    </button>
+
+                    <button type="submit"
+                            value="register"
+                            class="secondary-button">
+                        REGISTER
+                    </button>
+
+                </div>
+
+                <p id="error" role="alert"></p>
+
+            </form>
+
+            <p class="version-text">
+                CSC 667 | MULTIPLAYER SURVIVAL | M4
+            </p>
+
+        </div>
+
+    </main>
+
+    <main id="mainMenuScreen" class="screen" hidden>
+        <section class="panel main-menu-panel">
+            <p class="subtitle">OPERATION: OUTBREAK</p>
+            <h1 class="game-title">ZOMBIE <span>SURVIVAL</span></h1>
+            <p class="tagline">Welcome, <strong id="menuPlayerName">Operator</strong></p>
+            <div class="main-menu-actions">
+                <button id="singlePlayerButton" class="primary-button full-width">SINGLE PLAYER</button>
+                <button id="multiplayerButton" class="secondary-button full-width">MULTIPLAYER</button>
+                <button id="settingsButton" class="secondary-button full-width">SETTINGS</button>
+                <button id="mainMenuLogoutButton" class="secondary-button full-width">LOGOUT</button>
+            </div>
+            <p id="mainMenuMessage" role="status"></p>
+        </section>
+    </main>
+
+    <main id="lobbyBrowserScreen" class="screen" hidden>
+        <header class="lobby-header">
+            <div><p class="subtitle">MULTIPLAYER</p><h1>LOBBY BROWSER</h1></div>
+            <div class="account-info"><span id="browserPlayerName">Operator</span></div>
+        </header>
+        <div class="browser-layout">
+            <section class="panel browser-lobbies">
+                <div class="panel-heading">
+                    <h2>AVAILABLE LOBBIES</h2>
+                    <button id="refreshLobbyListButton" class="secondary-button">REFRESH</button>
+                </div>
+                <div id="publicLobbyList" class="public-lobby-list"></div>
+                <p id="browserMessage" role="status"></p>
+            </section>
+            <aside class="panel browser-actions">
+                <h2>MULTIPLAYER OPTIONS</h2>
+                <button id="openCreateLobbyButton" class="primary-button full-width">CREATE LOBBY</button>
+                <div class="divider"></div>
+                <h3>JOIN USING CODE</h3>
+                <label for="directLobbyCode">SIX-CHARACTER CODE</label>
+                <input id="directLobbyCode" maxlength="6" autocomplete="off" placeholder="ABC234">
+                <button id="directJoinButton" class="secondary-button full-width">JOIN LOBBY</button>
+                <button id="browserBackButton" class="secondary-button full-width">BACK TO MAIN MENU</button>
+            </aside>
+        </div>
+    </main>
+
+    <main id="settingsScreen" class="screen" hidden>
+        <section class="panel settings-panel">
+            <p class="subtitle">PREFERENCES</p>
+            <h1>SETTINGS</h1>
+            <label class="setting-row"><span>High contrast interface</span><input id="highContrastSetting" type="checkbox"></label>
+            <button id="fullscreenButton" class="secondary-button full-width">ENTER FULLSCREEN</button>
+            <button id="settingsBackButton" class="secondary-button full-width">BACK TO MAIN MENU</button>
+        </section>
+    </main>
+
+    <div id="createLobbyDialog" class="overlay" hidden>
+        <section class="menu-panel dialog-panel">
+            <p class="subtitle">MULTIPLAYER</p><h2>CREATE LOBBY</h2>
+            <label for="newLobbyName">LOBBY NAME</label>
+            <input id="newLobbyName" maxlength="80" placeholder="Zombie Squad" required>
+            <p id="createLobbyError" role="alert"></p>
+            <button id="confirmCreateLobbyButton" class="primary-button full-width">CREATE</button>
+            <button id="cancelCreateLobbyButton" class="secondary-button full-width">CANCEL</button>
+        </section>
+    </div>
+
+    <div id="joinLobbyDialog" class="overlay" hidden>
+        <section class="menu-panel dialog-panel">
+            <p class="subtitle">ACCESS REQUIRED</p><h2>JOIN LOBBY</h2>
+            <p><strong id="selectedLobbyName">Lobby</strong></p>
+            <p id="selectedLobbyHost">Hosted by operator</p>
+            <label for="selectedLobbyCode">ENTER SIX-CHARACTER CODE</label>
+            <input id="selectedLobbyCode" maxlength="6" autocomplete="off" placeholder="ABC234">
+            <p id="joinLobbyError" role="alert"></p>
+            <button id="confirmSelectedJoinButton" class="primary-button full-width">JOIN LOBBY</button>
+            <button id="cancelSelectedJoinButton" class="secondary-button full-width">CANCEL</button>
+        </section>
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- PRIVATE MULTIPLAYER LOBBY              -->
+    <!-- ====================================== -->
+
+    <main id="lobbyScreen" class="screen" hidden>
+
+        <!-- Lobby header -->
+        <header class="lobby-header">
+
+            <div>
+
+                <p class="subtitle">
+                    OPERATION: OUTBREAK
+                </p>
+
+                <h1 class="game-title">
+                    ZOMBIE <span>SURVIVAL</span>
+                </h1>
+
+            </div>
+
+            <div class="account-info">
+
+                <p>
+                    OPERATOR:
+                    <span id="playerName">Player</span>
+                </p>
+
+                <button id="lobbyLogoutButton"
+                        class="secondary-button">
+                    LOGOUT
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <div class="lobby-layout">
+
+            <!-- Left panel: Match briefing -->
+            <section class="panel lobby-controls">
+                <p class="section-label">MISSION BRIEFING</p>
+                <h2>COOPERATIVE SURVIVAL</h2>
+                <p class="muted-text">Survive increasingly difficult zombie rounds with up to four operators.</p>
+                <p class="muted-text">Eliminate enemies to earn coins, conserve ammunition, and equip weapons from the in-game shop.</p>
+                <p class="muted-text">Share the private access code only with players you want to invite.</p>
+            </section>
+
+
+            <!-- Center panel: Current lobby -->
+            <section class="panel lobby-details">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <p class="section-label">
+                            SQUAD STATUS
+                        </p>
+
+                        <h2 id="lobbyTitle">YOUR LOBBY</h2>
+
+                    </div>
+
+                    <span id="lobbyStatus"
+                          class="status-indicator">
+                        NOT IN LOBBY
+                    </span>
+
+                </div>
+
+
+                <!-- Private lobby code -->
+                <div class="lobby-code-box">
+
+                    <div>
+
+                        <p class="section-label">
+                            PRIVATE ACCESS CODE
+                        </p>
+
+                        <strong id="lobbyCode">
+                            ------
+                        </strong>
+
+                    </div>
+
+                    <button id="copyCodeButton"
+                            class="secondary-button"
+                            disabled>
+                        COPY
+                    </button>
+
+                </div>
+
+
+                <p class="muted-text">HOST: <strong id="lobbyHostName">—</strong></p>
+
+                <!-- Active players -->
+                <h3>
+                    OPERATORS
+                    (<span id="lobbyPlayerCount">0</span>/4)
+                </h3>
+
+                <div id="lobbyPlayers">
+
+                    <div class="player-slot empty-slot">
+                        SLOT 01 — AVAILABLE
+                    </div>
+
+                    <div class="player-slot empty-slot">
+                        SLOT 02 — AVAILABLE
+                    </div>
+
+                    <div class="player-slot empty-slot">
+                        SLOT 03 — AVAILABLE
+                    </div>
+
+                    <div class="player-slot empty-slot">
+                        SLOT 04 — AVAILABLE
+                    </div>
+
+                </div>
+
+
+                <!-- Spectators -->
+                <h3>
+                    SPECTATORS
+                    (<span id="spectatorCount">0</span>)
+                </h3>
+
+                <div id="lobbySpectators">
+
+                    <p class="muted-text">
+                        No spectators connected.
+                    </p>
+
+                </div>
+
+
+                <!-- Host and lobby controls -->
+                <div class="lobby-actions">
+
+                    <button id="startGameButton"
+                            class="primary-button"
+                            hidden>
+                        START GAME
+                    </button>
+
+                    <button id="leaveLobbyButton"
+                            class="secondary-button"
+                            hidden>
+                        LEAVE LOBBY
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- Right panel: Map information -->
+            <aside class="panel mission-panel">
+
+                <p class="section-label">
+                    SELECTED MAP
+                </p>
+
+                <h2>OUTPOST 04</h2>
+
+                <div class="map-preview">
+
+                    <span class="map-preview-icon">
+                        &#9763;
+                    </span>
+
+                    <p>UNDERGROUND BUNKER</p>
+
+                </div>
+
+
+                <div class="mission-details">
+
+                    <p>
+                        LOCATION
+                        <strong>CLASSIFIED</strong>
+                    </p>
+
+                    <p>
+                        MODE
+                        <strong>SURVIVAL</strong>
+                    </p>
+
+                    <p>
+                        MAX PLAYERS
+                        <strong>4</strong>
+                    </p>
+
+                    <p>
+                        THREAT LEVEL
+                        <strong class="danger-text">
+                            EXTREME
+                        </strong>
+                    </p>
+
+                </div>
+
+                <div class="divider"></div>
+
+
+                <!-- Game controls -->
+                <h3>CONTROLS</h3>
+
+                <div class="control-list">
+
+                    <p><kbd>W A S D</kbd> Move</p>
+
+                    <p><kbd>MOUSE</kbd> Aim</p>
+
+                    <p><kbd>LMB</kbd> Shoot</p>
+
+                    <p><kbd>R</kbd> Reload</p>
+
+                    <p><kbd>B</kbd> Weapon Shop</p>
+
+                    <p><kbd>ESC</kbd> Menu</p>
+
+                </div>
+
+                <div class="divider"></div>
+
+
+            </aside>
+
+        </div>
+
+
+        <footer class="lobby-footer">
+
+            <p id="lobbyMessage"
+               role="status">
+                Connecting to server...
+            </p>
+
+            <p class="muted-text">
+                ZOMBIE SURVIVAL — PRIVATE MATCHMAKING
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ====================================== -->
+    <!-- MAIN GAMEPLAY SCREEN                   -->
+    <!-- ====================================== -->
+
+    <main id="gameScreen" class="screen" hidden>
+
+        <!-- Top gameplay HUD -->
+        <header class="game-header">
+
+            <div class="round-display">
+
+                <p class="section-label">ROUND</p>
+
+                <strong id="roundNumber">01</strong>
+
+            </div>
+
+
+            <div class="match-information">
+
+                <h2>OUTPOST 04</h2>
+
+                <p>
+                    <span id="matchTypeLabel">LOBBY:</span>
+                    <span id="activeLobbyCode">
+                        ------
+                    </span>
+                </p>
+
+                <p id="gamePhase">
+                    SURVIVE THE HORDE
+                </p>
+                <button id="skipIntermissionButton" class="secondary-button" hidden>SKIP INTERMISSION</button>
+
+            </div>
+
+
+            <div class="enemy-counter">
+
+                <p class="section-label">
+                    ZOMBIES REMAINING
+                </p>
+
+                <strong id="zombieCount">0</strong>
+
+            </div>
+
+
+            <button id="menuButton"
+                    class="secondary-button">
+                MENU
+            </button>
+
+        </header>
+
+
+        <!-- Game map and teammate information -->
+        <div class="game-layout">
+
+            <aside class="squad-panel">
+
+                <h3>YOUR SQUAD</h3>
+
+                <div id="squadList"></div>
+
+                <div class="divider"></div>
+
+
+                <h3>MAP LEGEND</h3>
+
+                <div class="map-legend">
+
+                    <div class="legend-item">
+
+                        <span class="legend-marker
+                                     zombie-marker"></span>
+
+                        <span>Zombie Spawn</span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+            <div class="canvas-container">
+
+                <!-- Main game canvas -->
+                <canvas
+                    id="game"
+                    width="640"
+                    height="480"
+                    aria-label="Zombie Survival bunker map">
+                </canvas>
+
+
+                <!-- Spectator mode and player selection -->
+                <div id="spectatorBanner" hidden>
+
+                    SPECTATING
+
+                    <p id="spectatingName">
+                        Watching player...
+                    </p>
+
+                    <div class="spectator-controls">
+
+                        <button id="previousPlayerButton"
+                                class="secondary-button">
+                            &#9664; PREVIOUS
+                        </button>
+
+                        <button id="nextPlayerButton"
+                                class="secondary-button">
+                            NEXT &#9654;
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Round announcements -->
+                <div id="roundAnnouncement" hidden>
+
+                    <h2 id="announcementTitle">
+                        ROUND 1
+                    </h2>
+
+                    <p id="announcementText">
+                        Survive the horde.
+                    </p>
+
+                </div>
+
+
+                <!-- Purchase confirmation or error -->
+                <div id="purchaseNotification"
+                     class="purchase-notification"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+
+                    <h3 id="purchaseNotificationTitle">
+                        PURCHASE SUCCESSFUL
+                    </h3>
+
+                    <p id="purchaseNotificationText">
+                        Weapon purchased.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ====================================== -->
+        <!-- BOTTOM GAMEPLAY HUD                    -->
+        <!-- ====================================== -->
+
+        <footer class="game-hud">
+
+            <!-- Player health -->
+            <div class="hud-section">
+
+                <p class="section-label">
+                    HEALTH
+                </p>
+
+                <strong id="healthValue">
+                    ♥ ♥ ♥
+                </strong>
+
+            </div>
+
+
+            <!-- Player points -->
+            <div class="hud-section">
+
+                <p class="section-label">
+                    COINS
+                </p>
+
+                <strong id="pointsValue">
+                    0
+                </strong>
+                <button id="openShopButton" class="secondary-button shop-open-button">WEAPON SHOP (B)</button>
+
+            </div>
+
+
+            <!-- Zombie kills -->
+            <div class="hud-section">
+
+                <p class="section-label">
+                    KILLS
+                </p>
+
+                <strong id="killsValue">
+                    0
+                </strong>
+
+            </div>
+
+
+            <!-- Current weapon and ammunition -->
+            <div class="hud-section weapon-display">
+
+                <p class="section-label">
+                    CURRENT WEAPON
+                </p>
+
+                <h3 id="weaponName">
+                    PISTOL
+                </h3>
+
+                <!-- Pack-a-Punch indicator -->
+                <span id="weaponUpgradeBadge"
+                      class="weapon-upgrade-badge"
+                      hidden>
+                    PACK-A-PUNCHED
+                </span>
+
+
+                <!-- Weapon damage information -->
+                <p id="weaponDamage"
+                   class="weapon-stat">
+                    DAMAGE: 25
+                </p>
+
+
+                <!-- Current and reserve ammunition -->
+                <div class="ammo-display">
+
+                    <strong id="ammoValue">
+                        12
+                    </strong>
+
+                    <span>/</span>
+
+                    <span id="reserveAmmoValue">
+                        120
+                    </span>
+
+                </div>
+
+                <p id="reloadStatus"></p>
+
+            </div>
+
+        </footer>
+
+
+        <!-- Gameplay control instructions -->
+        <p class="game-controls">
+
+            WASD — MOVE &nbsp; | &nbsp;
+            MOUSE — AIM &nbsp; | &nbsp;
+            LEFT CLICK / HOLD — SHOOT &nbsp; | &nbsp;
+            R — RELOAD &nbsp; | &nbsp;
+            B — WEAPON SHOP &nbsp; | &nbsp;
+            T — SKIP INTERMISSION &nbsp; | &nbsp;
+            ESC — MENU
+
+        </p>
+
+        <p id="gameMessage" role="status"></p>
+
+    </main>
+
+    <div id="weaponShop" class="overlay" hidden>
+        <section class="menu-panel weapon-shop-panel">
+            <header class="weapon-shop-header">
+                <div>
+                    <h2>SHOP</h2>
+                </div>
+                <div class="shop-wallet"><span>AVAILABLE COINS</span><strong id="shopCoins">0</strong></div>
+            </header>
+            <div class="shop-scroll-area">
+              <div id="weaponShopList" class="weapon-shop-list"></div>
+              <section class="ammo-refill-panel" aria-label="Ammo refill">
+                <div>
+                    <span class="shop-service-kicker">CURRENT WEAPON</span>
+                    <strong id="shopAmmoWeapon">Pistol</strong>
+                    <span id="shopAmmoCount">12 / 120 reserve</span>
+                </div>
+                <button id="refillAmmoButton" class="secondary-button">REFILL AMMO - 250 COINS</button>
+              </section>
+              <section class="shop-services">
+                <h3>MYSTERY BOX &amp; UPGRADES</h3>
+                <div id="weaponShopServices" class="weapon-shop-services"></div>
+              </section>
+            </div>
+            <button id="closeShopButton" class="secondary-button full-width">CLOSE SHOP</button>
+        </section>
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- IN-GAME MENU                           -->
+    <!-- ====================================== -->
+
+    <div id="pauseMenu"
+         class="overlay"
+         hidden>
+
+        <div class="menu-panel">
+
+            <p class="subtitle">
+                ZOMBIE SURVIVAL
+            </p>
+
+            <h2>MATCH MENU</h2>
+
+            <p class="muted-text">
+                The multiplayer match continues
+                while this menu is open.
+            </p>
+
+            <button id="resumeButton"
+                    class="primary-button full-width">
+                RESUME GAME
+            </button>
+
+            <button id="leaveMatchButton"
+                    class="secondary-button full-width">
+                LEAVE MATCH
+            </button>
+
+            <button id="logoutButton"
+                    class="secondary-button full-width">
+                LOGOUT
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- GAME OVER SCREEN                       -->
+    <!-- ====================================== -->
+
+    <div id="gameOverScreen"
+         class="overlay"
+         hidden>
+
+        <div class="game-over-panel">
+
+            <p class="subtitle">
+                MISSION FAILED
+            </p>
+
+            <h1>GAME OVER</h1>
+
+            <p id="gameOverDescription">
+                YOUR SQUAD HAS BEEN ELIMINATED
+            </p>
+
+            <div class="divider"></div>
+
+            <p class="section-label">
+                ROUND REACHED
+            </p>
+
+            <strong id="finalRound">
+                1
+            </strong>
+
+            <h3>FINAL SCOREBOARD</h3>
+
+            <div id="finalScoreboard"></div>
+
+            <button id="restartGameButton"
+                    class="primary-button full-width"
+                    hidden>
+                RESTART MATCH
+            </button>
+
+            <button id="returnLobbyButton"
+                    class="secondary-button full-width">
+                RETURN TO LOBBY MENU
+            </button>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
